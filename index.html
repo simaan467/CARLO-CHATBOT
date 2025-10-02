@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Private Chatbot</title>
+  <!-- Import a cool car-themed font from Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+  <style>
+    /* Body with car-themed background */
+    body {
+      font-family: 'Orbitron', Arial, sans-serif;
+      margin: 20px;
+      background: url('C:\Users\ADMIN\Documents\projects\LLM bot with website\templates\mycar.jpg') no-repeat center center fixed; /* if in same folder */
+  /* OR if in a subfolder 'images' */
+  /* background: url('images/mycar.jpg') no-repeat center center fixed; */
+      background-size: cover;
+      color: greenyellow;
+}
+
+    h2 {
+      text-align: center;
+      text-shadow: 2px 2px 4px #000;
+    }
+
+    #chatbox {
+      border: 2px solid #fff;
+      border-radius: 10px;
+      padding: 10px;
+      height: 400px;
+      overflow-y: scroll;
+      background-color: rgba(0, 0, 0, 0.6); /* semi-transparent dark overlay */
+      margin-bottom: 10px;
+    }
+
+    .user {
+      color: #ff1100; /* bright blue for user messages */
+      margin: 5px 0;
+    }
+
+    .bot {
+      color: #00ff22; /* golden yellow for bot messages */
+      margin: 5px 0;
+    }
+
+    #userInput {
+      width: 70%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background-color: #ffcc00;
+      color: black;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #e6b800;
+    }
+  </style>
+</head>
+<body>
+  <h2>CARLO Chatbot</h2>
+  <div id="chatbox"></div>
+  <input type="text" id="userInput" placeholder="Type a message..." />
+  <button onclick="sendMessage()">Send</button>
+
+  <script>
+    async function sendMessage() {
+      const userMessage = document.getElementById("userInput").value;
+      if (!userMessage) return;
+
+      const chatbox = document.getElementById("chatbox");
+      chatbox.innerHTML += `<p class='user'><b>You:</b> ${userMessage}</p>`;
+
+  // Call FastAPI backend
+      const response = await fetch("http://127.0.0.1:8000/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: userMessage })
+    });
+
+      const data = await response.json();
+
+  // Replace newlines (\n) with <br> for proper line breaks
+      const formattedReply = data.reply.replace(/\n/g, "<br>");
+
+      chatbox.innerHTML += `<p class='bot'><b>CARLO:</b><br>${formattedReply}</p>`;
+      document.getElementById("userInput").value = "";
+
+  // Scroll to bottom
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+      
+  </script>
+</body>
+</html>
